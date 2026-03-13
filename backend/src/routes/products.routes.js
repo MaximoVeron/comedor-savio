@@ -5,9 +5,10 @@ import {
   editProduct,
   getProducts,
 } from '../controllers/product.controller.js';
+import { authMiddleware } from '../middlewares/authMiddleware.js';
 
 export const productRoutes = Router();
-productRoutes.get('/products', getProducts);
-productRoutes.post('/products', createProduct);
-productRoutes.put('/products/:id', editProduct);
-productRoutes.delete('/products/:id', deleteProduct);
+productRoutes.get('/products', authMiddleware, getProducts);
+productRoutes.post('/products', authMiddleware, createProduct);
+productRoutes.put('/products/:id', authMiddleware, editProduct);
+productRoutes.delete('/products/:id', authMiddleware, deleteProduct);

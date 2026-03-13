@@ -8,7 +8,12 @@ import cors from 'cors';
 const app = express();
 app.use(express.json());
 app.use(cookieParser());
-app.use(cors());
+app.use(
+  cors({
+    origin: 'http://localhost:5173', // Vite default port
+    credentials: true,
+  })
+);
 app.use('/api', routes);
 const PORT = process.env.PORT;
 const startServer = async () => {
