@@ -43,6 +43,9 @@ export const AuthProvider = ({ children }) => {
       const data = await res.json();
 
       if (res.ok) {
+        if (data.token) {
+          localStorage.setItem('token', data.token);
+        }
         await checkAuth(); // Refresh user data
         return { ok: true, message: data.message };
       } else {
@@ -84,6 +87,7 @@ export const AuthProvider = ({ children }) => {
         credentials: 'include',
       });
       if (res.ok) {
+        localStorage.removeItem('token');
         setUser(null);
         return { ok: true };
       }

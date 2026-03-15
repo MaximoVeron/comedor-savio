@@ -2,17 +2,22 @@ import { verifyToken } from '../helpers/jwt.js';
 
 export const authMiddleware = (req, res, next) => {
   try {
-    // Obtener token de la cookie
     const token = req.cookies['token'];
     if (!token) {
       return res.status(401).json({ message: 'No autenticado' });
     }
-    // Verificar y decodificar token
     const decoded = verifyToken(token);
-    // Almacenar datos del usuario
     req.user = decoded;
     next();
   } catch (error) {
-    res.status(500).json({ message: 'Error interno del servidor' });
+    return res.status(401).json({ message: 'Token inválido o expirado' });
   }
+};
+
+export const adminMiddleware = (req, res, next) => {
+  if (!req.user) return res.status(401).json({ message: 'No autenticado' });
+  if (req.user.role !== 'admin') {
+    return res.status(403).json({ message: 'Acceso denegado, solo administradores' });
+  }
+  next();
 };
