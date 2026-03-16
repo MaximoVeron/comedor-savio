@@ -1,17 +1,13 @@
 import { useState } from 'react';
 
-export const useForm = (initialFormData = {}) => {
-  const [formData, setFormData] = useState(initialFormData);
-
+export const useForm = (initialState) => {
+  const [form, setForm] = useState(initialState);
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value } = e.target;
+    setForm({ ...form, [name]: value });
   };
-
   const handleReset = () => {
-    setFormData(initialFormData);
+    setForm(initialState);
   };
-  return { formData, handleChange, handleReset };
+  return { handleChange, handleReset, form };
 };

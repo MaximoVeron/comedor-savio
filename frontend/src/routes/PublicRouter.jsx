@@ -1,16 +1,37 @@
+import { useEffect, useState } from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
-import { useAuth } from '../hooks/useAuth';
 
 export const PublicRoute = () => {
-  const { user, loading } = useAuth();
-
-  if (loading) {
+  const [isAuthenticated, setIsAuthenticated] = useState(null);
+  const setAuth = async () => {
+    try {
+      const res = await fetch('http://localhost:3000/api/auth/profile', {
+        method: 'GET',
+        credentials: 'include',
+      });
+      const data = await res.json();
+      if (data.ok) {
+        setIsAuthenticated(true);
+      } else {
+        setIsAuthenticated(false);
+      }
+    } catch (error) {
+      console.error('Error verificando autenticación:', error);
+      setIsAuthenticated(false);
+    }
+  };
+  useEffect(() => {
+    setAuth();
+  }, []);
+  if (isAuthenticated === null) {
     return <div>Loading...</div>;
   }
-
-  if (user) {
+  if (isAuthenticated === true) {
     return <Navigate to="/home" replace />;
   }
-
-  return <Outlet />;
+  return (
+    <>
+      <Outlet />
+    </>
+  );
 };

@@ -1,28 +1,29 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../hooks/useAuth';
+import axios from 'axios';
+import { useNavigate } from 'react-router';
 import { useForm } from '../hooks/useForm';
 
 export const RegisterPage = () => {
-  const { register } = useAuth();
-  const navigate = useNavigate();
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
-  const { formData, handleChange, handleReset } = useForm({
-    email: '',
+  const navigate = useNavigate();
+  const { form, handleChange, handleReset } = useForm({
     fullName: '',
+    email: '',
     password: '',
   });
 
-  const onSubmit = async () => {
+  const register = async () => {
     setLoading(true);
     try {
-      const result = await register(formData.fullName, formData.email, formData.password);
-      if (!result.ok) throw new Error(result.message || 'Error al registrar el usuario');
-      handleReset();
-      navigate('/login');
-    } catch (err) {
-      setError(err.message);
+      const res = await axios.post('http://localhost:3000/api/auth/register', form);
+      const data = res.data;
+      if (data.ok) {
+        handleReset();
+        navigate('/login');
+      }
+    } catch (error) {
+      setError(error.response?.data?.message || 'Error del servidor');
     } finally {
       setLoading(false);
     }
@@ -30,63 +31,38 @@ export const RegisterPage = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSubmit();
+    setError(null);
+    register();
   };
-
   return (
-    <div className="auth-wrapper">
-      <div className="auth-card">
-        <h1>Registro de Usuario</h1>
-        <p>Crea tu cuenta para usar el sistema de stock.</p>
-
-        <form onSubmit={handleSubmit} style={{ display: 'grid', gap: '0.8rem' }}>
-          <div className="form-group">
-            <label htmlFor="fullName">Nombre completo</label>
-            <input
-              type="text"
-              name="fullName"
-              id="fullName"
-              value={formData.fullName}
-              onChange={handleChange}
-              required
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="email">Email</label>
-            <input
-              type="email"
-              name="email"
-              id="email"
-              value={formData.email}
-              onChange={handleChange}
-              required
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="password">Contraseña</label>
-            <input
-              type="password"
-              name="password"
-              id="password"
-              value={formData.password}
-              onChange={handleChange}
-              required
-            />
-          </div>
-
-          {error && <div className="alert error">{error}</div>}
-
-          <button className="btn btn-primary" type="submit" disabled={loading}>
-            {loading ? 'Registrando...' : 'Registrarse'}
-          </button>
-        </form>
-
-        <p style={{ marginTop: '1rem', textAlign: 'center' }}>
-          ¿Ya tienes cuenta? <Link to="/login">Inicia sesión</Link>
-        </p>
+    <>
+      <div>
+        <h1>Registro</h1>
       </div>
-    </div>
+      <div>
+        <form onSubmit={handleSubmit}>
+          <label htmlFor="fullName">Nombre completo</label>
+          <input
+            type="text"
+            name="fullName"
+            id="fullName"
+            value={form.fullName}
+            onChange={handleChange}
+          />
+          <label htmlFor="emaill">Email</label>
+          <input type="email" name="email" id="email" value={form.email} onChange={handleChange} />
+          <label htmlFor="password">Contraseña</label>
+          <input
+            type="password"
+            name="password"
+            id="password"
+            value={form.password}
+            onChange={handleChange}
+          />
+          {error && <h2>{error}</h2>}
+          {loading === true ? <h2>Registrando</h2> : <button type="submit">Registrarse</button>}
+        </form>
+      </div>
+    </>
   );
 };

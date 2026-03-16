@@ -1,85 +1,61 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from '../hooks/useForm';
-import { useAuth } from '../hooks/useAuth';
+import axios from 'axios';
+import { useNavigate } from 'react-router';
 
 export const LoginPage = () => {
-  const { formData, handleChange, handleReset } = useForm({
+  const { form, handleChange, handleReset } = useForm({
     email: '',
     password: '',
   });
-
-  const { login } = useAuth();
-  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
   const navigate = useNavigate();
 
-  const onSubmit = async () => {
+  const login = async () => {
     setLoading(true);
     try {
-      const result = await login(formData.email, formData.password);
-      if (!result.ok) {
-        setError(result.message || 'Credenciales inválidas');
-        return;
+      const res = await axios.post('http://localhost:3000/api/auth/login', form, {
+        withCredentials: true,
+      });
+      const data = res.data;
+      if (data.ok) {
+        handleReset();
+        navigate('/home');
       }
-      handleReset();
-      navigate('/home');
-    } catch (err) {
-      setError(err.message || 'Error al iniciar sesión');
+    } catch (error) {
+      setError(error.response?.data?.message || 'Error del servidor');
     } finally {
       setLoading(false);
     }
   };
-
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-    await onSubmit();
+    setError(null);
+    login();
   };
 
   return (
-    <div className="auth-wrapper">
-      <div className="auth-card">
-        <h1>Comedor Escolar - Login</h1>
-        <p>Inicia sesión para administrar el inventario.</p>
-
-        <form onSubmit={handleSubmit} style={{ display: 'grid', gap: '0.8rem' }}>
-          <div className="form-group">
-            <label htmlFor="email">Email</label>
-            <input
-              type="email"
-              name="email"
-              id="email"
-              placeholder="Email"
-              value={formData.email}
-              onChange={handleChange}
-              required
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="password">Contraseña</label>
-            <input
-              type="password"
-              name="password"
-              id="password"
-              placeholder="Contraseña"
-              value={formData.password}
-              onChange={handleChange}
-              required
-            />
-          </div>
-
-          {error && <div className="alert error">{error}</div>}
-
-          <button className="btn btn-primary" type="submit" disabled={loading}>
-            {loading ? 'Iniciando...' : 'Iniciar Sesión'}
-          </button>
-        </form>
-
-        <p style={{ marginTop: '1rem', textAlign: 'center' }}>
-          ¿No tienes una cuenta? <Link to="/register">Regístrate</Link>
-        </p>
+    <>
+      <div>
+        <h1>Iniciar Sesión</h1>
       </div>
-    </div>
+      <div>
+        <form onSubmit={handleSubmit}>
+          <label htmlFor="email">Email</label>
+          <input type="email" name="email" id="email" value={form.email} onChange={handleChange} />
+          <label htmlFor="password">Contraseña</label>
+          <input
+            type="password"
+            name="password"
+            id="password"
+            value={form.password}
+            onChange={handleChange}
+          />
+          {error && <h2>{error}</h2>}
+          {loading ? <h2>Iniciando sesión</h2> : <button type="submit">Enviar</button>}
+        </form>
+      </div>
+    </>
   );
 };

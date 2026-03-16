@@ -11,4 +11,4 @@ export const authRoutes = Router();
 authRoutes.post('/auth/register', registerUser);
 authRoutes.post('/auth/login', loginUser);
 authRoutes.post('/auth/logout', authMiddleware, logoutUser);
-authRoutes.get('/profile', authMiddleware, profileUser); // Nueva ruta para obtener el perfil del usuario
+authRoutes.get('/auth/profile', authMiddleware, profileUser); // Nueva ruta para obtener el perfil del usuario

@@ -20,7 +20,7 @@ export const registerUser = async (req, res) => {
       fullName,
       email: email.toLowerCase().trim(),
       password: hashPassword,
-      status: 'active',
+      status: 'pending',
       role: 'user',
     };
 
